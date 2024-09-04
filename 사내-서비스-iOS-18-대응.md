@@ -21,10 +21,35 @@ iOS 18 올린 뒤 발열이나 기기 자체의 이슈들은 레딧 등에 많�
 ### 해결
 
 
-SwiftUI onFrameChaged 를 사용하여 바텀시트를 구현하는 컴포넌트에서는 Xcode16 부터 사용 가능한 OnGeometryChange 를 이용하여 해결하였습니다. 
+SwiftUI onFrameChaged 를 사용하여 바텀시트를 구현하는 컴포넌트에서는 Xcode16 부터 사용 가능한 [OnGeometryChange](https://developer.apple.com/documentation/swiftui/view/ongeometrychange(for:of:action:)-6tl7p ) 를 이용하여 해결하였습니다. 
 
-https://developer.apple.com/documentation/swiftui/view/ongeometrychange(for:of:action:)-6tl7p 
 
+기존 문제가 발생하던 셀프 사이징 바텀시트는 아래와 같이 구현하였습니다.
+
+`
+private struct SheetWrapContentItemViewModifier<
+  Item: Identifiable,
+  Child: View
+>: ViewModifier {
+  @Binding var item: Item?
+  @State var height: CGFloat = UIApplication.firstWindow?.frame.height ?? 0
+  let child: (Item) -> Child
+
+  func body(content: Content) -> some View {
+    content
+      .sheet(item: $item) { item in
+        child(item)
+          .onFrameChanged(on: .local) { height = $0.height }
+          .frame(alignment: .top)
+          .presentationDetents([.height(height)])
+          .presentationCornerRadiusBackport(16)
+      }
+  }
+}
+
+`
+문제가 되는 부분은 onFrameChanged 내부에서 컨텐츠의 높이가 변경되면서 상태가 빠르게 반영되어 흔들리는 모습이 보였던 것 같은데 Xcode16 부터 사용 가능한
+OnGeometryChange 로 교체하여 이슈를 해결하였습니다.
 
 
 
