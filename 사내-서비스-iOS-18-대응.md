@@ -26,7 +26,8 @@ SwiftUI onFrameChaged 를 사용하여 바텀시트를 구현하는 컴포넌트
 
 기존 문제가 발생하던 셀프 사이징 바텀시트는 아래와 같이 구현하였습니다.
 
-`
+```swift
+
 private struct SheetWrapContentItemViewModifier<
   Item: Identifiable,
   Child: View
@@ -46,8 +47,9 @@ private struct SheetWrapContentItemViewModifier<
       }
   }
 }
+```
 
-`
+
 문제가 되는 부분은 onFrameChanged 내부에서 컨텐츠의 높이가 변경되면서 상태가 빠르게 반영되어 흔들리는 모습이 보였던 것 같은데 Xcode16 부터 사용 가능한
 OnGeometryChange 로 교체하여 이슈를 해결하였습니다.
 
